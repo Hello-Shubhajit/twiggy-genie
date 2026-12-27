@@ -69,6 +69,6 @@ ordering counts as success. Failures: intent 6 (restaurant does not exist), 20 (
 ## AI usage log
 | Tool | Used for |
 |---|---|
-| Claude (Anthropic) | Architecture help , most of the documents, debugging from error logs |
-| Me | Setup, running and testing, feature decisions |
+| Me | Setup, code running and testing, feature decisions |
+| Claude, Chatgpt | Architecture help , most of the documents, debugging from error logs |
 | Gemini (at runtime) | The model behind Genie |
