@@ -1,7 +1,7 @@
-# Twiggy Genie
+﻿# Twiggy Genie
 Food ordering for AI assistants: Flask commerce API, MCP server and the Genie chat agent.
 
-**Live:** YOUR_LIVE_URL  |  **MCP:** YOUR_LIVE_URL/mcp
+**Live:** https://twiggy-genie-production-6d163fec.up.railway.app  |  **MCP:** https://twiggy-genie-production-6d163fec.up.railway.app/mcp
 
 ## Test logins
 | Email | Password | Profile |
@@ -12,7 +12,7 @@ Food ordering for AI assistants: Flask commerce API, MCP server and the Genie ch
 A new login to the same account signs out the earlier one. You can also sign up.
 
 ## Test token for MCP
-    curl -X POST YOUR_LIVE_URL/api/eval/token -H "Content-Type: application/json" \
+    curl -X POST https://twiggy-genie-production-6d163fec.up.railway.app/api/eval/token -H "Content-Type: application/json" \
       -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 
 Connect with Streamable HTTP and the header `Authorization: Bearer <token>`.
@@ -72,3 +72,4 @@ ordering counts as success. Failures: intent 6 (restaurant does not exist), 20 (
 | Me | Setup, code running and testing, feature decisions |
 | Claude, Chatgpt | Architecture help , most of the documents, debugging from error logs |
 | Gemini (at runtime) | The model behind Genie |
+
