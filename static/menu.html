@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><h1>Twiggy</h1></header>
+<main><form id="search"><input id="q" placeholder="Search a dish, like dosa">
+<button>Search</button></form>
+<div id="bar" class="card"><span id="sum">Cart is empty</span> <a href="/static/payment.html">Go to payment</a>
+<div id="items"></div></div><div id="list" class="grid"></div><p id="msg" role="alert"></p></main>
+<script src="/static/common.js"></script>
+<script>
+async function add(dish_id, quantity = 1, clear_cart = false) {
+  $("msg").textContent = "";
+  try { await api("cart", { dish_id, quantity, clear_cart }); showCart(); }
+  catch (err) {
+    if (err.code === "DIFFERENT_RESTAURANT" && confirm("Empty your cart and order from this restaurant?"))
+      return add(dish_id, quantity, true);
+    $("msg").textContent = err.message;
+  }
+}
+async function showCart() {
+  const cart = await api("cart");
+  $("sum").textContent = cart.items.length ? `Total ₹${cart.total}` : "Cart is empty";
+  $("items").replaceChildren(...cart.items.map((i) => {
+    const row = el("div", `${i.name} × ${i.quantity} `);
+    row.append(el("button", "−", "", () => add(i.dish_id, -1)), el("button", "+", "", () => add(i.dish_id)));
+    return row;
+  }));
+}
+function card(r, dishes) {
+  const box = el("section", "", "card");
+  box.append(el("h2", r.name), ...dishes.map((d) => {
+    const row = el("div", `${d.name}, ₹${d.price}, ${d.eta_minutes} min `, "dish");
+    row.append(el("button", "Add", "", () => add(d.dish_id)));
+    return row;
+  }));
+  if (r.cuisine) box.append(el("button", "Full menu", "", async () => {
+    const full = await api(`restaurants/${r.restaurant_id}/menu`);
+    box.replaceWith(card({ name: full.name }, full.dishes));
+  }));
+  return box;
+}
+async function search() {
+  const found = await api(`search?query=${encodeURIComponent($("q").value)}`);
+  $("list").replaceChildren(...found.map((r) => card(r, r.dishes)));
+  if (!found.length) $("list").textContent = "No open restaurant has a safe match. Try another dish or time.";
+}
+$("search").onsubmit = (e) => { e.preventDefault(); search(); };
+document.addEventListener("cartchange", showCart);
+search(); showCart(); genie();</script></body></html>

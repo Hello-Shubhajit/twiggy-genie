@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><h1>Twiggy</h1></header>
+<main><form id="f" class="card"><h2>Log in</h2>
+<input name="email" type="email" placeholder="Email" required>
+<input name="password" type="password" placeholder="Password" required>
+<button>Log in</button> <a href="/static/signup.html">Create an account</a></form><p id="msg" role="alert"></p></main>
+<script src="/static/common.js"></script>
+<script>
+$("f").onsubmit = async (e) => {
+  e.preventDefault();
+  sessionStorage.clear();
+  try { start((await api("login", Object.fromEntries(new FormData(e.target)))).token); }
+  catch (err) { $("msg").textContent = err.message; }
+};</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><h1>Twiggy</h1></header>
+<main><div class="card"><h2>Payment</h2><div id="summary"></div>
+<div id="addons"></div>
+<p>WELCOME50: ₹50 off from ₹199. TWIGGY10: 10% off (up to ₹100) from ₹299.</p>
+<input id="code" placeholder="Promo: WELCOME50 or TWIGGY10"> <button id="apply">Apply</button>
+<p>Demo payment: no money is taken.</p>
+<label><input type="radio" name="pay" checked> Cash on delivery</label>
+<label><input type="radio" name="pay"> UPI (demo)</label>
+<p><b>Proceed with this order?</b></p>
+<button id="pay" disabled>Yes, place order</button> <a href="/static/menu.html">No, go back</a></div><p id="msg" role="alert"></p></main>
+<script src="/static/common.js"></script>
+<script>
+let preview;
+async function load() {
+  $("pay").disabled = true;
+  try {
+    preview = await api("orders/preview", { promo_code: $("code").value });
+    $("msg").textContent = "";
+    $("summary").replaceChildren(el("p", `Arrives in about ${preview.eta_minutes} min`));
+    showBill($("summary"), preview);
+    if (preview.over_budget) $("summary").append(el("p", "This is above your usual budget."));
+    const extras = await api("addons");
+    $("addons").replaceChildren(...extras.map((d) => el("button", `+ ${d.name} ₹${d.price}`, "",
+      () => api("cart", { dish_id: d.dish_id }).then(load))));
+    $("pay").disabled = false;
+  } catch (err) { $("msg").textContent = err.message; }
+}
+$("pay").onclick = async () => {
+  const high = preview.needs_high_value_confirmation;
+  if (high && !confirm(`₹${preview.payable} is a large order. Place it?`)) return;
+  $("pay").disabled = true;
+  try {
+    const order = await api("orders", { confirmation_id: preview.confirmation_id, confirm_high_value: high });
+    location.href = `/static/done.html?id=${order.order_id}`;
+  } catch (err) { $("msg").textContent = err.message; load(); }
+};
+document.addEventListener("cartchange", load);
+$("code").value = new URLSearchParams(location.search).get("code") || "";
+$("apply").onclick = load;
+load(); genie();</script></body></html>

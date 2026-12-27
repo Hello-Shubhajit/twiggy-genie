@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><h1>Twiggy</h1></header>
+<main><form id="f" class="card"><h2>Create your account</h2>
+<input name="email" type="email" placeholder="Email" required>
+<input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required>
+<input name="address" placeholder="Delivery address" required>
+<select name="city" aria-label="City"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+<select name="diet" aria-label="Diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
+<input name="budget" type="number" value="500" min="1" aria-label="Budget in rupees">
+<button type="button" onclick="navigator.geolocation.getCurrentPosition((p) => (window.spot = p.coords))">Use my location</button>
+<p>Allergies</p><div><label class="pill"><input type="checkbox" name="allergens" value="dairy"> dairy</label><label class="pill"><input type="checkbox" name="allergens" value="gluten"> gluten</label><label class="pill"><input type="checkbox" name="allergens" value="soy"> soy</label><label class="pill"><input type="checkbox" name="allergens" value="peanut"> peanut</label><label class="pill"><input type="checkbox" name="allergens" value="tree_nut"> tree nut</label><label class="pill"><input type="checkbox" name="allergens" value="egg"> egg</label><label class="pill"><input type="checkbox" name="allergens" value="shellfish"> shellfish</label></div>
+<button>Sign up</button> <a href="/">I already have an account</a></form><p id="msg" role="alert"></p></main>
+<script src="/static/common.js"></script>
+<script>
+$("f").onsubmit = async (e) => {
+  e.preventDefault();
+  sessionStorage.clear();
+  const data = new FormData(e.target);
+  const body = { ...Object.fromEntries(data), allergens: data.getAll("allergens") };
+  body.budget = Number(body.budget);
+  if (window.spot) Object.assign(body, { lat: window.spot.latitude, lng: window.spot.longitude });
+  try {
+    const res = await fetch("/api/signup", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error);
+    start(out.token);
+  } catch (err) { $("msg").textContent = err.message; }
+};</script></body></html>

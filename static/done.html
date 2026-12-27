@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><h1>Twiggy</h1></header>
+<main><div class="card center"><h2 id="title">Your order</h2><p id="status" class="status"></p>
+<div id="summary"></div><button id="cancel">Cancel order</button> <a href="/static/menu.html">Order more</a></div><p id="msg" role="alert"></p></main>
+<script src="/static/common.js"></script>
+<script>
+const id = Number(new URLSearchParams(location.search).get("id"));
+function show(o) {
+  $("title").textContent = `Order #${o.order_id} confirmed`;
+  $("status").textContent = o.status.replaceAll("_", " ").toLowerCase();
+  $("summary").replaceChildren(...o.items.map((i) => el("p", `${i.quantity} × ${i.name}`)),
+    el("p", `Total ₹${o.total}`));
+  $("cancel").hidden = !["PLACED", "ACCEPTED"].includes(o.status);
+}
+const refresh = () => api(`orders/${id}`).then(show).catch((e) => ($("msg").textContent = e.message));
+$("cancel").onclick = () => api(`orders/${id}/cancel`, {}).then(show).catch((e) => ($("msg").textContent = e.message));
+refresh(); setInterval(refresh, 10000); genie();</script></body></html>

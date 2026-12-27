@@ -7,7 +7,10 @@ from sqlalchemy import JSON, ForeignKey, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 load_dotenv()
-engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+url = os.environ["DATABASE_URL"]
+if url.startswith("mysql://"):  # hosts often give this form
+    url = url.replace("mysql://", "mysql+pymysql://", 1)
+engine = create_engine(url, pool_pre_ping=True, pool_recycle=280)
 Session = sessionmaker(engine)
 
 
@@ -85,3 +88,18 @@ class Order(Base):
     total: Mapped[int]
     created_at: Mapped[datetime]
     cancelled_at: Mapped[datetime | None]
+
+
+class PreviewPromo(Base):
+    __tablename__ = "preview_promos"
+    preview_id: Mapped[str] = mapped_column(ForeignKey("previews.id"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(20))
+
+
+class Rating(Base):
+    __tablename__ = "ratings"
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), primary_key=True)
+    stars: Mapped[int]
+
+
+Base.metadata.create_all(engine)  # creates only the tables that are missing
